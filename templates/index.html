@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Tutorías · TecNM Campus Matehuala</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            tecnm: {
+              navy: '#1B396A',
+              navyDark: '#112547',
+              navyLight: '#284E8E',
+              grayInst: '#807E82',
+              slateInst: '#475569',
+              surface: '#F8FAFC'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Impresión limpia exclusiva para la Constancia Oficial */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-printable, #certificate-printable * {
+        visibility: visible;
+      }
+      #certificate-printable {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #FFFFFF !important;
+        padding: 1.5rem !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-tecnm-navy selection:text-white">
+
+  <!-- Contenedor de Notificaciones Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+  <!-- Banner Superior Discreto de Demostración -->
+  <div class="bg-slate-900 text-slate-300 text-[11px] py-1.5 px-4 border-b border-slate-800 no-print">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span>
+        <span>Entorno de demostración con datos simulados · Programa Institucional de Tutorías (PIT)</span>
+      </div>
+      <span class="text-slate-400 hidden sm:inline">Campus Matehuala · Normativa TecNM Cap. 15</span>
+    </div>
+  </div>
+
+  <!-- Encabezado Institucional -->
+  <header class="bg-tecnm-navy text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+      <!-- Identidad TecNM Campus Matehuala -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-white p-1 border border-white/25 flex items-center justify-center flex-shrink-0 shadow-inner overflow-hidden">
+          <img
+            src="{{ url_for('static', filename='logo.jpg') }}"
+            alt="TecNM Campus Matehuala"
+            class="w-full h-full object-contain"
+            onerror="if (!this.dataset.pngTried) { this.dataset.pngTried = '1'; this.src = '{{ url_for('static', filename='logo.png') }}'; } else { this.style.display = 'none'; this.nextElementSibling.style.display = 'flex'; }"
+          />
+          <div class="w-full h-full bg-tecnm-navy rounded-lg items-center justify-center hidden">
+            <svg class="w-6 h-6 text-sky-200" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M16 2.5L4 7.5V15.2C4 22.6 9.1 29.4 16 31C22.9 29.4 28 22.6 28 15.2V7.5L16 2.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M10 12.5H22M16 12.5V23.5M11.5 18H20.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-sky-200 block">Tecnológico Nacional de México</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">Portal de Tutorías · Campus Matehuala</h1>
+        </div>
+      </div>
+
+      <!-- Navegación de 3 Pestañas Tipo Píldora -->
+      <nav class="bg-tecnm-navyDark/90 p-1 rounded-full border border-white/15 flex items-center self-start md:self-auto overflow-x-auto max-w-full" aria-label="Vistas del portal">
+        <button onclick="switchTab('tutor')" id="tab-tutor" class="tab-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap bg-white text-tecnm-navy shadow-sm flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Vista Docente Tutor</span>
+        </button>
+
+        <button onclick="switchTab('student')" id="tab-student" class="tab-pill px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap text-slate-200 hover:text-white flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span>Vista Estudiante</span>
+        </button>
+
+        <button onclick="switchTab('coord')" id="tab-coord" class="tab-pill px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap text-slate-200 hover:text-white flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          <span>Vista Coordinación</span>
+        </button>
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- =================================================================== -->
+    <!-- 1. VISTA DOCENTE TUTOR                                              -->
+    <!-- =================================================================== -->
+    <section id="view-tutor" class="view-section space-y-6">
+
+      <!-- Cabecera del Docente Tutor -->
+      <div class="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-tecnm-navy/10 text-tecnm-navy flex items-center justify-center font-display font-bold text-base flex-shrink-0 border border-tecnm-navy/15">
+            RM
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-tecnm-navy">Panel Operativo Docente</span>
+              <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">Periodo Ago–Dic 2026</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">M.C. Roberto Carlos Medina · Tutor Asignado</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Registra tutorados, controla asistencias, evalúa desempeño y valida requisitos para acreditación.</p>
+          </div>
+        </div>
+
+        <button onclick="openModal('register-modal')" class="w-full sm:w-auto bg-tecnm-navy hover:bg-tecnm-navyLight text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 flex-shrink-0">
+          <svg class="w-4 h-4 text-sky-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+          <span>+ Registrar Nuevo Estudiante</span>
+        </button>
+      </div>
+
+      <!-- Barra de Resumen Rápido del Grupo -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-slate-800">Tutorados del Grupo</h3>
+          <span id="tutor-group-count" class="text-xs font-bold bg-tecnm-navy text-white px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <p class="text-xs text-slate-500">Criterio de acreditación: ≥80% asistencia (4/5), calificación ≥70, diagnóstico, sin canalización pendiente y encuesta.</p>
+      </div>
+
+      <!-- Lista de Tarjetas de Control por Estudiante -->
+      <div id="tutor-cards-container" class="space-y-4">
+        <!-- Renderizado dinámicamente -->
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. VISTA ESTUDIANTE                                                 -->
+    <!-- =================================================================== -->
+    <section id="view-student" class="view-section hidden space-y-6">
+
+      <!-- Selector de Estudiante Activo -->
+      <div class="bg-white rounded-xl border border-slate-200/90 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-tecnm-navy">Simulador de Portal del Alumno</span>
+          <p class="text-xs text-slate-500 mt-0.5">Selecciona cualquier estudiante (incluidos los dados de alta por el tutor) para revisar su avance.</p>
+        </div>
+        <div class="w-full sm:w-80">
+          <label for="student-selector" class="sr-only">Seleccionar estudiante</label>
+          <select id="student-selector" onchange="selectStudent(this.value)" class="w-full text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-tecnm-navy">
+            <!-- Renderizado dinámicamente -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Tarjeta Principal de Resumen y Checklist del Estudiante -->
+      <div id="student-detail-container" class="space-y-6">
+        <!-- Renderizado dinámicamente -->
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. VISTA COORDINACIÓN                                               -->
+    <!-- =================================================================== -->
+    <section id="view-coord" class="view-section hidden space-y-6">
+
+      <!-- 3 Tarjetas Métricas Superiores -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-xs">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total de Tutorados Registrados</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-total" class="text-3xl font-display font-extrabold text-tecnm-navy">0</span>
+            <span class="text-xs text-slate-500 font-medium">Periodo Ago–Dic 2026</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-xs">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Alumnos Acreditados</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-accredited" class="text-3xl font-display font-extrabold text-emerald-600">0</span>
+            <span id="kpi-rate" class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">0% cumplimiento</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200/90 shadow-xs">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">En Proceso / Canalización Activa</span>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-pending" class="text-3xl font-display font-extrabold text-slate-700">0</span>
+            <span id="kpi-referrals" class="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">0 canalizaciones</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de Tabla Institucional y Exportación CSV -->
+      <div class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+
+        <div class="p-5 border-b border-slate-100 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Control Institucional · Departamento de Desarrollo Académico</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Seguimiento consolidado para liberación de Créditos Complementarios de Tutorías.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Búsqueda -->
+            <div class="relative flex-1 sm:flex-initial">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="text"
+                id="coord-search"
+                oninput="renderCoordView()"
+                placeholder="Buscar nombre o matrícula..."
+                class="w-full sm:w-56 pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-tecnm-navy"
+              />
+            </div>
+
+            <!-- Filtro de Estatus -->
+            <select id="coord-filter" onchange="renderCoordView()" class="text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-tecnm-navy">
+              <option value="ALL">Todos</option>
+              <option value="Acreditado">Acreditados</option>
+              <option value="En Proceso">En Proceso</option>
+            </select>
+
+            <!-- Botón Exportar CSV -->
+            <button onclick="exportCSV()" class="bg-tecnm-navy hover:bg-tecnm-navyLight text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-sky-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span>Exportar Reporte CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabla Responsiva -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">No. Control</th>
+                <th class="py-3.5 px-4">Estudiante</th>
+                <th class="py-3.5 px-4">Carrera / Sem.</th>
+                <th class="py-3.5 px-4 text-center">Asistencia</th>
+                <th class="py-3.5 px-4 text-center">Calif.</th>
+                <th class="py-3.5 px-4">Diagnóstico y Canalización</th>
+                <th class="py-3.5 px-4 text-center">Encuesta</th>
+                <th class="py-3.5 px-4">Estatus</th>
+                <th class="py-3.5 px-4 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="coord-table-body" class="divide-y divide-slate-100 text-xs">
+              <!-- Renderizado dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Pie de Página con Co-Branding Syncra y Restaurar Demo -->
+  <footer class="bg-white border-t border-slate-200/80 py-5 mt-12 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <span>Tecnológico Nacional de México · Campus Matehuala</span>
+        <span class="text-slate-300">•</span>
+        <button onclick="resetDemoData()" class="text-tecnm-navy hover:underline font-semibold">
+          Restaurar datos demo
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 text-slate-500">
+        <span>Desarrollado por</span>
+        <span class="font-display font-bold text-tecnm-navy">Syncra</span>
+        <span class="text-slate-400">· Automatización Educativa</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: REGISTRAR NUEVO ESTUDIANTE (VISTA DOCENTE TUTOR)             -->
+  <!-- ===================================================================== -->
+  <div id="register-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-tecnm-navy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">Registrar Nuevo Estudiante</h3>
+          <p class="text-[11px] text-sky-200">Alta en el Programa Institucional de Tutorías (PIT)</p>
+        </div>
+        <button onclick="closeModal('register-modal')" class="text-slate-300 hover:text-white p-1" aria-label="Cerrar modal">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="register-student-form" onsubmit="handleRegisterStudent(event)" class="p-5 space-y-4 text-xs">
+        <div>
+          <label for="reg-nombre" class="block font-semibold text-slate-800 mb-1">Nombre completo del estudiante *</label>
+          <input
+            type="text"
+            id="reg-nombre"
+            required
+            placeholder="Ej. Carlos Eduardo Morales Vega"
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-tecnm-navy"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="reg-nocontrol" class="block font-semibold text-slate-800 mb-1">Número de control (8 dígitos) *</label>
+            <input
+              type="text"
+              id="reg-nocontrol"
+              required
+              maxlength="8"
+              pattern="[0-9]{8}"
+              inputmode="numeric"
+              placeholder="Ej. 24660192"
+              class="w-full font-mono border border-slate-300 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-tecnm-navy"
+            />
+          </div>
+
+          <div>
+            <label for="reg-semestre" class="block font-semibold text-slate-800 mb-1">Semestre *</label>
+            <select id="reg-semestre" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-tecnm-navy">
+              <option value="1">1° Semestre</option>
+              <option value="2">2° Semestre</option>
+              <option value="3">3° Semestre</option>
+              <option value="4">4° Semestre</option>
+              <option value="5">5° Semestre</option>
+              <option value="6">6° Semestre</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="reg-carrera" class="block font-semibold text-slate-800 mb-1">Carrera *</label>
+          <select id="reg-carrera" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-tecnm-navy">
+            <option value="Ing. en Sistemas Computacionales">Ing. en Sistemas Computacionales</option>
+            <option value="Ing. Industrial">Ing. Industrial</option>
+            <option value="Ing. en Gestión Empresarial">Ing. en Gestión Empresarial</option>
+            <option value="Ing. Civil">Ing. Civil</option>
+            <option value="Contador Público">Contador Público</option>
+          </select>
+        </div>
+
+        <div>
+          <span class="block font-semibold text-slate-800 mb-1.5">Modalidad de tutoría *</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 has-[:checked]:border-tecnm-navy has-[:checked]:bg-tecnm-navy/5">
+              <input type="radio" name="reg-modalidad" value="Grupal" checked class="accent-tecnm-navy" />
+              <span class="font-semibold text-slate-800">Grupal</span>
+            </label>
+            <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 has-[:checked]:border-tecnm-navy has-[:checked]:bg-tecnm-navy/5">
+              <input type="radio" name="reg-modalidad" value="Individual" class="accent-tecnm-navy" />
+              <span class="font-semibold text-slate-800">Individual</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2">
+          <span class="block font-semibold text-slate-700 text-[11px] uppercase tracking-wider">Opciones iniciales (Opcional)</span>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="reg-diagnostico" class="w-4 h-4 rounded accent-tecnm-navy" />
+            <span class="text-slate-700">Ya entregó entrevista diagnóstica / FODA inicial</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="reg-asistencia1" class="w-4 h-4 rounded accent-tecnm-navy" />
+            <span class="text-slate-700">Registrar asistencia a Sesión 1 de encuadre</span>
+          </label>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('register-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-tecnm-navy hover:bg-tecnm-navyLight text-white font-semibold shadow-xs transition">
+            Guardar Estudiante
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CONSTANCIA OFICIAL DE ACREDITACIÓN (IMPRIMIBLE)              -->
+  <!-- ===================================================================== -->
+  <div id="certificate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+
+      <!-- Barra superior del visor -->
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between no-print">
+        <span class="text-xs sm:text-sm font-semibold flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          Constancia Oficial de Acreditación · PIT
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="bg-tecnm-navy hover:bg-tecnm-navyLight text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+          <button onclick="closeModal('certificate-modal')" class="text-slate-400 hover:text-white p-1" aria-label="Cerrar constancia">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Área Oficial Imprimible -->
+      <div id="certificate-printable" class="p-6 sm:p-10 bg-white">
+        <div class="border-2 border-tecnm-navy/30 rounded-xl p-6 sm:p-8 relative">
+
+          <!-- Cabecera Oficial TecNM Campus Matehuala -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-tecnm-navy">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-xl bg-white p-1 border border-slate-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <img
+                  src="{{ url_for('static', filename='logo.jpg') }}"
+                  alt="TecNM Campus Matehuala"
+                  class="w-full h-full object-contain"
+                  onerror="if (!this.dataset.pngTried) { this.dataset.pngTried = '1'; this.src = '{{ url_for('static', filename='logo.png') }}'; } else { this.style.display = 'none'; this.nextElementSibling.style.display = 'flex'; }"
+                />
+                <div class="w-full h-full bg-tecnm-navy text-sky-200 rounded-lg items-center justify-center hidden">
+                  <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 2.5L4 7.5V15.2C4 22.6 9.1 29.4 16 31C22.9 29.4 28 22.6 28 15.2V7.5L16 2.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M10 12.5H22M16 12.5V23.5M11.5 18H20.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-tecnm-grayInst">Tecnológico Nacional de México</p>
+                <h2 class="text-sm sm:text-base font-extrabold text-tecnm-navy">CAMPUS MATEHUALA</h2>
+                <p class="text-[11px] text-slate-500">Departamento de Desarrollo Académico · Coordinación de Tutorías</p>
+              </div>
+            </div>
+
+            <div class="sm:text-right">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Folio Institucional</span>
+              <span id="cert-folio" class="font-mono text-xs font-bold text-tecnm-navy bg-slate-100 px-2.5 py-1 rounded border border-slate-200 inline-block mt-0.5">TECNM-MAT-2026-0148</span>
+            </div>
+          </div>
+
+          <!-- Cuerpo -->
+          <div class="py-6 space-y-4 text-slate-800">
+            <div class="text-center">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-tecnm-navy bg-tecnm-navy/5 px-3.5 py-1 rounded-full">
+                Constancia de Acreditación del Programa Institucional de Tutorías
+              </span>
+            </div>
+
+            <p class="text-xs sm:text-sm leading-relaxed">A quien corresponda:</p>
+
+            <p class="text-xs sm:text-sm leading-relaxed">
+              La Coordinación Institucional de Tutorías del <strong>Tecnológico Nacional de México, Campus Matehuala</strong>, hace constar que de acuerdo con el seguimiento académico del periodo <strong>Agosto–Diciembre 2026</strong>, el(la) estudiante:
+            </p>
+
+            <div class="bg-slate-50 border-l-4 border-tecnm-navy p-4 rounded-r-xl space-y-1.5">
+              <p id="cert-nombre" class="text-base sm:text-lg font-extrabold text-slate-900">Valeria Mendoza Ríos</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-slate-600">
+                <span><strong>No. de Control:</strong> <span id="cert-nocontrol" class="font-mono">22660148</span></span>
+                <span><strong>Carrera:</strong> <span id="cert-carrera">Ing. en Sistemas Computacionales</span></span>
+                <span><strong>Semestre / Modalidad:</strong> <span id="cert-semestre">3° · Grupal</span></span>
+                <span><strong>Calificación Tutorial:</strong> <span id="cert-calificacion" class="font-bold text-tecnm-navy">96 / 100</span></span>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm leading-relaxed">
+              Cumplió satisfactoriamente con el porcentaje mínimo de asistencia requerido, diagnóstico tutorial y evaluación de desempeño, por lo que <strong>ACREDITA</strong> la actividad para la liberación de su <strong>Crédito Complementario</strong> conforme al Capítulo 15 de los Lineamientos Académico-Administrativos del TecNM.
+            </p>
+          </div>
+
+          <!-- Pie de Firma Digital y Código QR -->
+          <div class="pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="text-center sm:text-left">
+              <div class="inline-block border-b border-slate-400 pb-1 mb-1">
+                <span class="font-mono text-[10px] text-tecnm-navy font-semibold">FIRMA ELECTRÓNICA · PIT-ITMH-2026</span>
+              </div>
+              <p class="text-xs font-bold text-slate-900">Coordinación Institucional de Tutorías</p>
+              <p class="text-[11px] text-slate-500">TecNM Campus Matehuala · Matehuala, S.L.P.</p>
+              <p id="cert-fecha" class="text-[11px] text-slate-400 mt-0.5">Expedido el 23 de noviembre de 2026</p>
+            </div>
+
+            <!-- QR SVG Institucional -->
+            <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <svg class="w-14 h-14 text-tecnm-navy flex-shrink-0" viewBox="0 0 36 36" fill="currentColor" aria-label="Código QR de validación">
+                <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h2v4h-2V4zm4 2h2v4h-2V6zm-4 6h4v2h-4v-2zm-2 4h2v4h-2v-4zm6 0h4v2h-4v-2zm-10 2h2v4h-2v-4zm16 0h4v4h-4v-4zm-8 4h4v4h-4v-4zm6 4h2v6h-2v-6zm4 2h4v4h-4v-4zm-12 2h4v2h-4v-2z"/>
+              </svg>
+              <div class="text-[10px] text-slate-500 max-w-[125px] leading-tight">
+                <strong class="text-slate-800 block">Validación Digital</strong>
+                Documento auténtico verificable en el portal del TecNM Campus Matehuala.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE NEGOCIO Y ESTADO GLOBAL (CON RESPALDO EN PYTHON)          -->
+  <!-- ===================================================================== -->
+  <script>
+    const INITIAL_STUDENTS = [
+      {
+        id: 'st-1',
+        nombre: 'Valeria Mendoza Ríos',
+        noControl: '22660148',
+        carrera: 'Ing. en Sistemas Computacionales',
+        semestre: 3,
+        modalidad: 'Grupal',
+        asistencias: 5,
+        calificacion: 96,
+        diagnosticoCompletado: true,
+        canalizacion: 'Ninguna',
+        canalizacionAtendida: false,
+        encuestaCompletada: true
+      },
+      {
+        id: 'st-2',
+        nombre: 'Diego Armando Torres',
+        noControl: '22660219',
+        carrera: 'Ing. Industrial',
+        semestre: 1,
+        modalidad: 'Grupal',
+        asistencias: 4,
+        calificacion: 85,
+        diagnosticoCompletado: true,
+        canalizacion: 'Asesoría Académica',
+        canalizacionAtendida: false,
+        encuestaCompletada: false
+      },
+      {
+        id: 'st-3',
+        nombre: 'Sofía Hernández Castillo',
+        noControl: '23660085',
+        carrera: 'Ing. en Gestión Empresarial',
+        semestre: 2,
+        modalidad: 'Individual',
+        asistencias: 3,
+        calificacion: 68,
+        diagnosticoCompletado: false,
+        canalizacion: 'Psicología',
+        canalizacionAtendida: true,
+        encuestaCompletada: false
+      }
+    ];
+
+    let students = JSON.parse(JSON.stringify(INITIAL_STUDENTS));
+    let activeStudentId = 'st-1';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      syncWithBackend();
+    });
+
+    async function syncWithBackend() {
+      try {
+        const res = await fetch('/api/students');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.students) && data.students.length > 0) {
+          students = data.students;
+          if (!students.some(s => s.id === activeStudentId)) {
+            activeStudentId = students[0].id;
+          }
+          renderAll();
+        }
+      } catch (_) {
+        // Si se abre sin servidor API activo, conserva los datos locales iniciales
+      }
+    }
+
+    function evaluateStudent(st) {
+      if (st.evaluation) return st.evaluation;
+
+      const missing = [];
+      const okAsistencias = st.asistencias >= 4;
+      if (!okAsistencias) missing.push(`Asistencia (${st.asistencias}/5, mín. 4)`);
+
+      const okCalificacion = st.calificacion >= 70;
+      if (!okCalificacion) missing.push(`Calificación (${st.calificacion}/100, mín. 70)`);
+
+      const okDiagnostico = st.diagnosticoCompletado === true;
+      if (!okDiagnostico) missing.push('Diagnóstico inicial / FODA');
+
+      const okCanalizacion = st.canalizacion === 'Ninguna' || st.canalizacionAtendida === true;
+      if (!okCanalizacion) missing.push(`Cerrar canalización (${st.canalizacion})`);
+
+      const okEncuesta = st.encuestaCompletada === true;
+      if (!okEncuesta) missing.push('Encuesta del estudiante');
+
+      const accredited = missing.length === 0;
+      const folio = accredited ? `TECNM-MAT-2026-${st.noControl.slice(-4)}` : null;
+
+      return {
+        accredited,
+        estatus: accredited ? 'Acreditado' : 'En Proceso',
+        folio,
+        missing,
+        checks: {
+          okAsistencias,
+          okCalificacion,
+          okDiagnostico,
+          okCanalizacion,
+          okEncuesta
+        }
+      };
+    }
+
+    function renderAll() {
+      renderTutorView();
+      renderStudentSelector();
+      renderStudentView();
+      renderCoordView();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-pill').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-tecnm-navy', 'shadow-sm', 'font-semibold');
+        btn.classList.add('text-slate-200', 'hover:text-white', 'font-medium');
+      });
+
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      activeBtn.classList.remove('text-slate-200', 'hover:text-white', 'font-medium');
+      activeBtn.classList.add('bg-white', 'text-tecnm-navy', 'shadow-sm', 'font-semibold');
+
+      renderAll();
+    }
+
+    async function handleRegisterStudent(e) {
+      e.preventDefault();
+
+      const nombre = document.getElementById('reg-nombre').value.trim();
+      const noControl = document.getElementById('reg-nocontrol').value.trim();
+      const carrera = document.getElementById('reg-carrera').value;
+      const semestre = parseInt(document.getElementById('reg-semestre').value, 10);
+      const modalidad = document.querySelector('input[name="reg-modalidad"]:checked').value;
+      const diagnosticoCompletado = document.getElementById('reg-diagnostico').checked;
+      const asistencias = document.getElementById('reg-asistencia1').checked ? 1 : 0;
+
+      if (!/^\d{8}$/.test(noControl)) {
+        showToast('Número de control inválido', 'Debe contener exactamente 8 dígitos numéricos.');
+        return;
+      }
+
+      if (students.some(s => s.noControl === noControl)) {
+        showToast('Matrícula duplicada', `El número de control ${noControl} ya está registrado en el sistema.`);
+        return;
+      }
+
+      const newStudent = {
+        id: 'st-' + Date.now(),
+        nombre,
+        noControl,
+        carrera,
+        semestre,
+        modalidad,
+        asistencias,
+        calificacion: 0,
+        diagnosticoCompletado,
+        canalizacion: 'Ninguna',
+        canalizacionAtendida: false,
+        encuestaCompletada: false
+      };
+
+      students.unshift(newStudent);
+      activeStudentId = newStudent.id;
+
+      document.getElementById('register-student-form').reset();
+      closeModal('register-modal');
+      renderAll();
+      showToast('Estudiante Registrado', `${nombre} (${noControl}) fue dado de alta y sincronizado en las 3 vistas.`);
+
+      try {
+        const res = await fetch('/api/students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre,
+            noControl,
+            carrera,
+            semestre,
+            modalidad,
+            diagnosticoCompletado,
+            asistencia1: document.getElementById('reg-asistencia1').checked
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.students)) {
+            students = data.students;
+            if (data.student) activeStudentId = data.student.id;
+            renderAll();
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function persistStudentPatch(id, payload) {
+      try {
+        const res = await fetch(`/api/students/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.students)) {
+            students = data.students;
+            renderAll();
+          }
+        }
+      } catch (_) {}
+    }
+
+    function updateAttendance(id, count) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.asistencias = Math.max(0, Math.min(5, count));
+      delete st.evaluation;
+      renderAll();
+      persistStudentPatch(id, { asistencias: st.asistencias });
+    }
+
+    function updateGrade(id, value) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      let num = parseInt(value, 10);
+      if (isNaN(num)) num = 0;
+      st.calificacion = Math.max(0, Math.min(100, num));
+      delete st.evaluation;
+      renderAll();
+      persistStudentPatch(id, { calificacion: st.calificacion });
+    }
+
+    function toggleDiagnostic(id, checked) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.diagnosticoCompletado = checked;
+      delete st.evaluation;
+      renderAll();
+      persistStudentPatch(id, { diagnosticoCompletado: checked });
+    }
+
+    function updateReferral(id, value) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.canalizacion = value;
+      if (value === 'Ninguna') {
+        st.canalizacionAtendida = false;
+      }
+      delete st.evaluation;
+      renderAll();
+      persistStudentPatch(id, { canalizacion: value });
+    }
+
+    function toggleReferralClosed(id, checked) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.canalizacionAtendida = checked;
+      delete st.evaluation;
+      renderAll();
+      persistStudentPatch(id, { canalizacionAtendida: checked });
+    }
+
+    function simulateStudentSurvey(id) {
+      const st = students.find(s => s.id === id);
+      if (!st) return;
+      st.encuestaCompletada = true;
+      delete st.evaluation;
+      renderAll();
+      persistStudentPatch(id, { encuestaCompletada: true });
+      showToast('Encuesta Simulada', `Se registró la encuesta de satisfacción de ${st.nombre}.`);
+    }
+
+    function renderTutorView() {
+      const container = document.getElementById('tutor-cards-container');
+      const countBadge = document.getElementById('tutor-group-count');
+      if (!container) return;
+
+      countBadge.textContent = students.length;
+      container.innerHTML = '';
+
+      students.forEach(st => {
+        const evalResult = evaluateStudent(st);
+        const pct = Math.round((st.asistencias / 5) * 100);
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden transition hover:border-slate-300';
+
+        let circlesHTML = '';
+        for (let i = 1; i <= 5; i++) {
+          const active = i <= st.asistencias;
+          circlesHTML += `
+            <button
+              type="button"
+              onclick="updateAttendance('${st.id}', ${active && i === st.asistencias ? i - 1 : i})"
+              title="Marcar ${i} de 5 sesiones"
+              class="w-7 h-7 rounded-full text-xs font-bold transition flex items-center justify-center ${
+                active
+                  ? 'bg-tecnm-navy text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+              }"
+            >
+              ${i}
+            </button>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-sm sm:text-base font-bold text-slate-900">${st.nombre}</h4>
+                <span class="font-mono text-xs font-semibold bg-slate-200/80 text-slate-700 px-2 py-0.5 rounded-md">${st.noControl}</span>
+                <span class="text-[11px] font-medium bg-tecnm-navy/10 text-tecnm-navy px-2.5 py-0.5 rounded-full">${st.modalidad}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${st.carrera} · ${st.semestre}° Semestre</p>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-center">
+              ${
+                evalResult.accredited
+                  ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                      ACREDITADO · Constancia Lista
+                    </span>`
+                  : `<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-800 flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-tecnm-navy"></span>
+                      EN PROCESO
+                    </span>`
+              }
+            </div>
+          </div>
+
+          <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            <div class="md:col-span-4 bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/70">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">Asistencias (Mín. 80%)</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  evalResult.checks.okAsistencias ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
+                }">
+                  ${st.asistencias}/5 · ${pct}%
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-1.5 pt-1">
+                <div class="flex items-center gap-1.5">${circlesHTML}</div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="updateAttendance('${st.id}', ${st.asistencias - 1})" class="w-7 h-7 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs">-</button>
+                  <button type="button" onclick="updateAttendance('${st.id}', ${st.asistencias + 1})" class="w-7 h-7 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-3 bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/70">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">Calificación</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  evalResult.checks.okCalificacion ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
+                }">
+                  ${evalResult.checks.okCalificacion ? 'Aprobado ≥70' : 'Pendiente <70'}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 pt-0.5">
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="${st.calificacion}"
+                  onchange="updateGrade('${st.id}', this.value)"
+                  class="w-20 text-sm font-bold text-center bg-white border border-slate-300 rounded-lg py-1 text-slate-900 focus:outline-none focus:ring-2 focus:ring-tecnm-navy"
+                />
+                <span class="text-xs text-slate-500 font-medium">/ 100 pts</span>
+              </div>
+            </div>
+
+            <div class="md:col-span-5 bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/70 space-y-2.5 text-xs">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  ${st.diagnosticoCompletado ? 'checked' : ''}
+                  onchange="toggleDiagnostic('${st.id}', this.checked)"
+                  class="w-4 h-4 rounded accent-tecnm-navy"
+                />
+                <span class="font-medium text-slate-800">Diagnóstico y Plan de Acción (FODA / Entrevista)</span>
+              </label>
+
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <span class="font-medium text-slate-700">Canalización:</span>
+                <select
+                  onchange="updateReferral('${st.id}', this.value)"
+                  class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-tecnm-navy"
+                >
+                  <option value="Ninguna" ${st.canalizacion === 'Ninguna' ? 'selected' : ''}>Ninguna</option>
+                  <option value="Asesoría Académica" ${st.canalizacion === 'Asesoría Académica' ? 'selected' : ''}>Asesoría Académica</option>
+                  <option value="Psicología" ${st.canalizacion === 'Psicología' ? 'selected' : ''}>Psicología</option>
+                  <option value="Servicio Médico" ${st.canalizacion === 'Servicio Médico' ? 'selected' : ''}>Servicio Médico</option>
+                  <option value="Becas" ${st.canalizacion === 'Becas' ? 'selected' : ''}>Becas</option>
+                </select>
+
+                ${
+                  st.canalizacion !== 'Ninguna'
+                    ? `<label class="flex items-center gap-1.5 cursor-pointer bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg">
+                        <input type="checkbox" ${st.canalizacionAtendida ? 'checked' : ''} onchange="toggleReferralClosed('${st.id}', this.checked)" class="accent-tecnm-navy" />
+                        <span class="text-[11px] font-semibold text-slate-800">Canalización atendida/cerrada</span>
+                      </label>`
+                    : ''
+                }
+              </div>
+
+              <div class="pt-1 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-slate-600">
+                  Encuesta:
+                  <strong class="${st.encuestaCompletada ? 'text-emerald-700' : 'text-tecnm-navy'}">
+                    ${st.encuestaCompletada ? 'Completada por alumno' : 'Pendiente por alumno'}
+                  </strong>
+                </span>
+                ${
+                  !st.encuestaCompletada
+                    ? `<button type="button" onclick="simulateStudentSurvey('${st.id}')" class="text-[11px] font-semibold text-tecnm-navy hover:underline">
+                        Simular respuesta de alumno
+                      </button>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 py-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            evalResult.accredited ? 'bg-emerald-50/70' : 'bg-slate-50/90'
+          }">
+            ${
+              evalResult.accredited
+                ? `<div class="text-xs text-emerald-900 flex items-center gap-2">
+                    <span class="font-bold">Validación completa:</span>
+                    <span>Todos los criterios normativos cumplidos · Folio <strong class="font-mono">${evalResult.folio}</strong></span>
+                  </div>
+                  <button onclick="openCertificateModal('${st.id}')" class="bg-tecnm-navy hover:bg-tecnm-navyLight text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-xs transition self-start sm:self-auto">
+                    Previsualizar Constancia
+                  </button>`
+                : `<div class="text-xs text-slate-700">
+                    <span class="font-bold text-tecnm-navy">EN PROCESO · Falta:</span>
+                    <span>${evalResult.missing.join(' · ')}</span>
+                  </div>`
+            }
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderStudentSelector() {
+      const selector = document.getElementById('student-selector');
+      if (!selector) return;
+
+      selector.innerHTML = '';
+      students.forEach(st => {
+        const evalResult = evaluateStudent(st);
+        const opt = document.createElement('option');
+        opt.value = st.id;
+        opt.textContent = `${st.nombre} (${st.noControl} · ${evalResult.estatus})`;
+        selector.appendChild(opt);
+      });
+
+      if (!students.some(s => s.id === activeStudentId) && students.length > 0) {
+        activeStudentId = students[0].id;
+      }
+      selector.value = activeStudentId;
+    }
+
+    function selectStudent(id) {
+      activeStudentId = id;
+      renderStudentView();
+    }
+
+    function submitStudentSurveyForm(e, studentId) {
+      e.preventDefault();
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      st.encuestaCompletada = true;
+      delete st.evaluation;
+      renderAll();
+      persistStudentPatch(studentId, { encuestaCompletada: true });
+
+      const evalResult = evaluateStudent(st);
+      if (evalResult.accredited) {
+        showToast('¡Acreditación Completada!', 'Tu encuesta fue registrada y tu Constancia Oficial ya está lista.');
+      } else {
+        showToast('Encuesta Enviada', 'Gracias por evaluar tu acompañamiento tutorial.');
+      }
+    }
+
+    function renderStudentView() {
+      const container = document.getElementById('student-detail-container');
+      if (!container) return;
+
+      const st = students.find(s => s.id === activeStudentId);
+      if (!st) return;
+
+      const evalResult = evaluateStudent(st);
+      const pct = Math.round((st.asistencias / 5) * 100);
+
+      const checklistItems = [
+        {
+          label: 'Asistencia mínima del 80% a sesiones de tutoría',
+          detail: `${st.asistencias} de 5 sesiones registradas (${pct}%)`,
+          ok: evalResult.checks.okAsistencias
+        },
+        {
+          label: 'Calificación aprobatoria de desempeño tutorial (≥70)',
+          detail: `Calificación registrada: ${st.calificacion} / 100 puntos`,
+          ok: evalResult.checks.okCalificacion
+        },
+        {
+          label: 'Entrevista diagnóstica inicial y Plan de Acción (FODA)',
+          detail: evalResult.checks.okDiagnostico ? 'Validado por tu docente tutor' : 'Pendiente de entrega o validación',
+          ok: evalResult.checks.okDiagnostico
+        },
+        {
+          label: 'Canalizaciones institucionales sin pendientes',
+          detail: st.canalizacion === 'Ninguna'
+            ? 'Sin canalización requerida'
+            : (st.canalizacionAtendida ? `Canalización a ${st.canalizacion} atendida` : `Seguimiento pendiente en ${st.canalizacion}`),
+          ok: evalResult.checks.okCanalizacion
+        },
+        {
+          label: 'Encuesta de satisfacción del Programa Institucional de Tutorías',
+          detail: evalResult.checks.okEncuesta ? 'Evaluación enviada correctamente' : 'Pendiente por responder',
+          ok: evalResult.checks.okEncuesta
+        }
+      ];
+
+      const checklistHTML = checklistItems.map(item => `
+        <div class="p-3.5 rounded-xl border ${item.ok ? 'bg-emerald-50/50 border-emerald-200/80' : 'bg-slate-50 border-slate-200/80'} flex items-start gap-3">
+          <div class="mt-0.5 flex-shrink-0">
+            ${
+              item.ok
+                ? `<span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[11px] font-bold">✓</span>`
+                : `<span class="w-5 h-5 rounded-full bg-slate-200 text-tecnm-navy border border-slate-300 flex items-center justify-center text-[11px] font-bold">•</span>`
+            }
+          </div>
+          <div>
+            <p class="text-xs font-bold ${item.ok ? 'text-slate-900' : 'text-slate-800'}">${item.label}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${item.detail}</p>
+          </div>
+        </div>
+      `).join('');
+
+      let bottomSectionHTML = '';
+
+      if (!st.encuestaCompletada) {
+        bottomSectionHTML = `
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6">
+            <div class="border-b border-slate-100 pb-4 mb-5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-tecnm-navy">Requisito Pendiente</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">Encuesta de Satisfacción Tutorial</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Califica del 1 al 5 tu experiencia en este semestre para avanzar hacia tu crédito complementario.</p>
+            </div>
+
+            <form onsubmit="submitStudentSurveyForm(event, '${st.id}')" class="space-y-4 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1.5">1. ¿Qué tan claro y oportuno fue el acompañamiento de tu docente tutor?</label>
+                <div class="flex flex-wrap gap-2">
+                  ${[1, 2, 3, 4, 5].map(n => `
+                    <label class="cursor-pointer border border-slate-200 rounded-xl px-3.5 py-2 font-semibold text-slate-700 has-[:checked]:bg-tecnm-navy has-[:checked]:text-white has-[:checked]:border-tecnm-navy transition">
+                      <input type="radio" name="q1" value="${n}" ${n === 5 ? 'checked' : ''} class="sr-only" />
+                      ${n} ${n === 5 ? '· Excelente' : n === 1 ? '· Deficiente' : ''}
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1.5">2. ¿Las sesiones grupales o individuales te ayudaron en tu organización académica?</label>
+                <div class="flex flex-wrap gap-2">
+                  ${[1, 2, 3, 4, 5].map(n => `
+                    <label class="cursor-pointer border border-slate-200 rounded-xl px-3.5 py-2 font-semibold text-slate-700 has-[:checked]:bg-tecnm-navy has-[:checked]:text-white has-[:checked]:border-tecnm-navy transition">
+                      <input type="radio" name="q2" value="${n}" ${n === 5 ? 'checked' : ''} class="sr-only" />
+                      ${n} ${n === 5 ? '· Totalmente' : n === 1 ? '· Nada' : ''}
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-800 mb-1.5">3. ¿Qué tan satisfecho te sientes con la atención de los servicios de apoyo del campus?</label>
+                <div class="flex flex-wrap gap-2">
+                  ${[1, 2, 3, 4, 5].map(n => `
+                    <label class="cursor-pointer border border-slate-200 rounded-xl px-3.5 py-2 font-semibold text-slate-700 has-[:checked]:bg-tecnm-navy has-[:checked]:text-white has-[:checked]:border-tecnm-navy transition">
+                      <input type="radio" name="q3" value="${n}" ${n === 5 ? 'checked' : ''} class="sr-only" />
+                      ${n} ${n === 5 ? '· Muy satisfecho' : n === 1 ? '· Insatisfecho' : ''}
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button type="submit" class="bg-tecnm-navy hover:bg-tecnm-navyLight text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-sm transition">
+                  Enviar Evaluación
+                </button>
+              </div>
+            </form>
+          </div>
+        `;
+      } else if (evalResult.accredited) {
+        bottomSectionHTML = `
+          <div class="bg-gradient-to-r from-tecnm-navy to-tecnm-navyLight text-white rounded-xl p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 text-sky-100 px-3 py-0.5 rounded-full">
+                Crédito Complementario Liberado
+              </span>
+              <h3 class="text-lg sm:text-xl font-bold mt-2">¡Felicidades! Has acreditado tus Tutorías</h3>
+              <p class="text-xs text-slate-200 mt-1">Folio asignado: <span class="font-mono font-bold text-white">${evalResult.folio}</span> · Tu documento oficial está listo para descarga o impresión.</p>
+            </div>
+            <button onclick="openCertificateModal('${st.id}')" class="w-full md:w-auto bg-white hover:bg-slate-100 text-tecnm-navy font-bold text-xs sm:text-sm px-6 py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2 flex-shrink-0">
+              <svg class="w-4 h-4 text-tecnm-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+              <span>Descargar / Ver Constancia Oficial de Acreditación</span>
+            </button>
+          </div>
+        `;
+      } else {
+        bottomSectionHTML = `
+          <div class="bg-slate-50 border border-slate-300 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Encuesta completada · En espera de validación docente</h4>
+              <p class="text-xs text-slate-600 mt-0.5">Aún tienes requisitos pendientes con tu tutor (${evalResult.missing.join(', ')}). En cuanto se completen, aquí aparecerá tu constancia.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+          <div class="p-6 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-semibold text-tecnm-navy uppercase tracking-wider">Expediente Tutorial del Estudiante</span>
+              <h2 class="text-xl font-bold text-slate-900 mt-0.5">${st.nombre}</h2>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-slate-600">
+                <span><strong>No. Control:</strong> <span class="font-mono">${st.noControl}</span></span>
+                <span><strong>Carrera:</strong> ${st.carrera}</span>
+                <span><strong>Semestre:</strong> ${st.semestre}°</span>
+                <span><strong>Modalidad:</strong> ${st.modalidad}</span>
+              </div>
+            </div>
+
+            <div class="self-start sm:self-center">
+              ${
+                evalResult.accredited
+                  ? `<span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Estatus: Acreditado</span>`
+                  : `<span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800">Estatus: En Proceso</span>`
+              }
+            </div>
+          </div>
+
+          <div class="p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Progreso hacia tu Crédito Complementario de Tutorías</h3>
+              <span class="text-xs font-bold text-tecnm-navy">${checklistItems.filter(i => i.ok).length} de 5 requisitos cumplidos</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${checklistHTML}
+            </div>
+          </div>
+        </div>
+
+        ${bottomSectionHTML}
+      `;
+    }
+
+    function renderCoordView() {
+      const total = students.length;
+      const accreditedCount = students.filter(s => evaluateStudent(s).accredited).length;
+      const pendingCount = total - accreditedCount;
+      const activeReferrals = students.filter(s => s.canalizacion !== 'Ninguna' && !s.canalizacionAtendida).length;
+      const rate = total > 0 ? Math.round((accreditedCount / total) * 100) : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-accredited').textContent = accreditedCount;
+      document.getElementById('kpi-rate').textContent = `${rate}% cumplimiento`;
+      document.getElementById('kpi-pending').textContent = pendingCount;
+      document.getElementById('kpi-referrals').textContent = `${activeReferrals} canalización(es) activa(s)`;
+
+      const tbody = document.getElementById('coord-table-body');
+      if (!tbody) return;
+
+      const query = document.getElementById('coord-search').value.toLowerCase().trim();
+      const filter = document.getElementById('coord-filter').value;
+
+      const filtered = students.filter(st => {
+        const evalResult = evaluateStudent(st);
+        const matchesQuery = st.nombre.toLowerCase().includes(query) || st.noControl.includes(query);
+        const matchesFilter = filter === 'ALL' || evalResult.estatus === filter;
+        return matchesQuery && matchesFilter;
+      });
+
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">No se encontraron estudiantes con los filtros seleccionados.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(st => {
+        const evalResult = evaluateStudent(st);
+        const pct = Math.round((st.asistencias / 5) * 100);
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition';
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-mono font-semibold text-slate-700">${st.noControl}</td>
+          <td class="py-3.5 px-4">
+            <span class="font-bold text-slate-900 block">${st.nombre}</span>
+            <span class="text-[11px] text-slate-400">${st.modalidad}</span>
+          </td>
+          <td class="py-3.5 px-4 text-slate-600">
+            <span class="block">${st.carrera}</span>
+            <span class="text-[11px] text-slate-400">${st.semestre}° Semestre</span>
+          </td>
+          <td class="py-3.5 px-4 text-center">
+            <span class="font-semibold ${evalResult.checks.okAsistencias ? 'text-emerald-700' : 'text-slate-700'}">
+              ${st.asistencias}/5 (${pct}%)
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-center">
+            <span class="font-bold ${evalResult.checks.okCalificacion ? 'text-emerald-700' : 'text-slate-700'}">
+              ${st.calificacion}
+            </span>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="space-y-1">
+              <span class="block text-[11px] ${st.diagnosticoCompletado ? 'text-emerald-700 font-medium' : 'text-slate-400'}">
+                ${st.diagnosticoCompletado ? '✓ Diagnóstico OK' : '• Diagnóstico pendiente'}
+              </span>
+              ${
+                st.canalizacion === 'Ninguna'
+                  ? '<span class="text-[11px] text-slate-400">Sin canalización</span>'
+                  : `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      st.canalizacionAtendida ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-800'
+                    }">
+                      ${st.canalizacion} (${st.canalizacionAtendida ? 'Atendida' : 'Activa'})
+                    </span>`
+              }
+            </div>
+          </td>
+          <td class="py-3.5 px-4 text-center">
+            ${
+              st.encuestaCompletada
+                ? '<span class="text-emerald-700 font-semibold">Completada</span>'
+                : '<span class="text-slate-400">Pendiente</span>'
+            }
+          </td>
+          <td class="py-3.5 px-4">
+            ${
+              evalResult.accredited
+                ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Acreditado</span>'
+                : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-800">En Proceso</span>'
+            }
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            ${
+              evalResult.accredited
+                ? `<button onclick="openCertificateModal('${st.id}')" class="bg-tecnm-navy hover:bg-tecnm-navyLight text-white font-semibold px-3 py-1.5 rounded-lg text-[11px] transition">
+                    Ver Constancia
+                  </button>`
+                : `<button onclick="sendReminder('${st.nombre}')" class="border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-3 py-1.5 rounded-lg text-[11px] transition">
+                    Recordatorio
+                  </button>`
+            }
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function sendReminder(nombre) {
+      showToast('Recordatorio Enviado', `Se notificó al tutor y a ${nombre} sobre los requisitos pendientes de tutoría.`);
+    }
+
+    function exportCSV() {
+      const headers = [
+        'No_Control',
+        'Nombre',
+        'Carrera',
+        'Semestre',
+        'Modalidad',
+        'Asistencias',
+        'Porcentaje_Asistencia',
+        'Calificacion',
+        'Diagnostico_Completado',
+        'Canalizacion',
+        'Canalizacion_Atendida',
+        'Encuesta_Completada',
+        'Estatus',
+        'Folio'
+      ];
+
+      const rows = students.map(st => {
+        const evalResult = evaluateStudent(st);
+        const pct = Math.round((st.asistencias / 5) * 100);
+        return [
+          st.noControl,
+          `"${st.nombre}"`,
+          `"${st.carrera}"`,
+          st.semestre,
+          st.modalidad,
+          `${st.asistencias}/5`,
+          `${pct}%`,
+          st.calificacion,
+          st.diagnosticoCompletado ? 'Si' : 'No',
+          `"${st.canalizacion}"`,
+          st.canalizacion === 'Ninguna' ? 'N/A' : (st.canalizacionAtendida ? 'Si' : 'No'),
+          st.encuestaCompletada ? 'Si' : 'No',
+          evalResult.estatus,
+          evalResult.folio || 'Pendiente'
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'Reporte_Tutorias_TecNM_Matehuala_2026.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Reporte CSV Descargado', 'El archivo consolidado del Programa Institucional de Tutorías se generó correctamente.');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openCertificateModal(studentId) {
+      const st = students.find(s => s.id === studentId);
+      if (!st) return;
+
+      const evalResult = evaluateStudent(st);
+      if (!evalResult.accredited) return;
+
+      document.getElementById('cert-folio').textContent = evalResult.folio;
+      document.getElementById('cert-nombre').textContent = st.nombre;
+      document.getElementById('cert-nocontrol').textContent = st.noControl;
+      document.getElementById('cert-carrera').textContent = st.carrera;
+      document.getElementById('cert-semestre').textContent = `${st.semestre}° · ${st.modalidad}`;
+      document.getElementById('cert-calificacion').textContent = `${st.calificacion} / 100`;
+
+      const today = new Date().toLocaleDateString('es-MX', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('cert-fecha').textContent = `Expedido el ${today}`;
+
+      openModal('certificate-modal');
+    }
+
+    function showToast(title, message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-slate-900 text-white border-l-4 border-sky-400 rounded-xl p-3.5 shadow-xl flex items-start gap-3 transition-all duration-300 transform translate-y-2 opacity-0';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-sky-400 mt-1.5 flex-shrink-0"></span>
+        <div class="text-xs">
+          <p class="font-bold text-white">${title}</p>
+          <p class="text-slate-300 mt-0.5 leading-relaxed">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    async function resetDemoData() {
+      try {
+        await fetch('/api/reset', { method: 'POST' });
+      } catch (_) {}
+      students = JSON.parse(JSON.stringify(INITIAL_STUDENTS));
+      activeStudentId = 'st-1';
+      renderAll();
+      showToast('Datos Restaurados', 'Se restablecieron los registros iniciales de demostración.');
+    }
+  </script>
+</body>
+</html>
